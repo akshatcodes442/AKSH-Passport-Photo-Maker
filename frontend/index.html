@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AKSH Passport Photo Maker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">AK</div>
+      <div>
+        <h1>AKSH Passport Photo Maker</h1>
+        <p>Professional Passport Photo Studio</p>
+      </div>
+    </div>
+
+    <div class="status">
+      <span class="status-dot"></span>
+      AI Ready
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="hero">
+      <span class="badge">AI POWERED PHOTO PROCESSING</span>
+
+      <h2>Create Professional<br><span>Passport Size Photos</span></h2>
+
+      <p>
+        Upload your photo and automatically improve lighting, shadows,
+        highlights, shoulders, framing and background.
+      </p>
+    </section>
+
+    <section class="workspace">
+
+      <!-- LEFT PANEL -->
+      <div class="panel controls-panel">
+
+        <div class="panel-title">
+          <div>
+            <h3>Photo Setup</h3>
+            <p>Configure your passport photo</p>
+          </div>
+          <span class="step">01</span>
+        </div>
+
+        <div class="upload-box" id="uploadBox">
+          <input type="file" id="photoInput" accept="image/*" hidden>
+
+          <div class="upload-icon">↑</div>
+
+          <h3>Upload Your Photo</h3>
+
+          <p>
+            JPG, JPEG or PNG<br>
+            Recommended: clear front-facing photo
+          </p>
+
+          <button class="primary-btn" id="uploadBtn">
+            Choose Photo
+          </button>
+
+          <div class="file-name" id="fileName"></div>
+        </div>
+
+        <div class="option-group">
+
+          <label>Background</label>
+
+          <div class="option-grid two">
+
+            <button class="option active" data-background="white">
+              <span class="color-preview white"></span>
+              <div>
+                <strong>White</strong>
+                <small>Default</small>
+              </div>
+              <span class="check">✓</span>
+            </button>
+
+            <button class="option" data-background="blue">
+              <span class="color-preview blue"></span>
+              <div>
+                <strong>Blue</strong>
+                <small>Professional</small>
+              </div>
+              <span class="check">✓</span>
+            </button>
+
+          </div>
+        </div>
+
+        <div class="option-group">
+
+          <label>Photos on 4 × 6 Sheet</label>
+
+          <div class="option-grid three">
+
+            <button class="layout-option active" data-count="3">
+              <strong>3</strong>
+              <small>Photos</small>
+            </button>
+
+            <button class="layout-option" data-count="6">
+              <strong>6</strong>
+              <small>Photos</small>
+            </button>
+
+            <button class="layout-option" data-count="9">
+              <strong>9</strong>
+              <small>Photos</small>
+            </button>
+
+          </div>
+        </div>
+
+        <div class="specifications">
+
+          <div class="spec-title">
+            <span>⚙</span>
+            Photo Specifications
+          </div>
+
+          <div class="spec-row">
+            <span>Photo Size</span>
+            <strong>1.3 × 1.7 in</strong>
+          </div>
+
+          <div class="spec-row">
+            <span>Resolution</span>
+            <strong>600 DPI</strong>
+          </div>
+
+          <div class="spec-row">
+            <span>Print Sheet</span>
+            <strong>4 × 6 in</strong>
+          </div>
+
+          <div class="spec-row">
+            <span>Border</span>
+            <strong>3px Black</strong>
+          </div>
+
+        </div>
+
+        <button class="process-btn" id="processBtn">
+          <span>✦</span>
+          Create Professional Photo
+        </button>
+
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div class="panel preview-panel">
+
+        <div class="panel-title">
+          <div>
+            <h3>Preview</h3>
+            <p>4 × 6 inch print sheet</p>
+          </div>
+
+          <span class="preview-status" id="previewStatus">
+            Waiting for photo
+          </span>
+        </div>
+
+        <div class="preview-area" id="previewArea">
+
+          <div class="empty-preview" id="emptyPreview">
+            <div class="preview-icon">▣</div>
+
+            <h3>Your Photo Sheet</h3>
+
+            <p>
+              Upload a photo to generate<br>
+              your professional passport sheet.
+            </p>
+          </div>
+
+          <div class="sheet-preview hidden" id="sheetPreview">
+
+            <div class="sheet" id="sheet">
+
+              <div class="sheet-photo">
+                <div class="photo-placeholder"></div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="preview-footer">
+
+          <div class="processing-info">
+            <span class="ai-icon">✦</span>
+
+            <div>
+              <strong>AI Enhancement</strong>
+              <p>Lighting • Shadows • Shoulders • Background</p>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <button class="secondary-btn" id="resetBtn" type="button">
+              ↻ Create Another Photo
+            </button>
+
+            <button class="download-btn" id="downloadBtn" disabled>
+              ↓ Download
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <section class="features">
+
+      <div class="feature">
+        <span>✦</span>
+        <div>
+          <strong>Smart Lighting</strong>
+          <p>Corrects exposure and highlights</p>
+        </div>
+      </div>
+
+      <div class="feature">
+        <span>◉</span>
+        <div>
+          <strong>Shadow Correction</strong>
+          <p>Reduces unwanted facial shadows</p>
+        </div>
+      </div>
+
+      <div class="feature">
+        <span>◎</span>
+        <div>
+          <strong>Shoulder Alignment</strong>
+          <p>Creates professional framing</p>
+        </div>
+      </div>
+
+      <div class="feature">
+        <span>▣</span>
+        <div>
+          <strong>Print Ready</strong>
+          <p>600 DPI 4 × 6 output</p>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© 2026 AKSH Passport Photo Maker • Professional Photo Processing</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

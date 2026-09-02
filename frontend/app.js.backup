@@ -1,0 +1,289 @@
+const photoInput = document.getElementById("photoInput");
+const uploadBtn = document.getElementById("uploadBtn");
+const uploadBox = document.getElementById("uploadBox");
+const fileName = document.getElementById("fileName");
+
+const emptyPreview = document.getElementById("emptyPreview");
+const sheetPreview = document.getElementById("sheetPreview");
+const sheet = document.getElementById("sheet");
+
+const processBtn = document.getElementById("processBtn");
+const downloadBtn = document.getElementById("downloadBtn");
+const previewStatus = document.getElementById("previewStatus");
+
+let selectedFile = null;
+let selectedBackground = "white";
+let selectedLayout = 3;
+let imageURL = null;
+let processed = false;
+
+
+// ------------------------------
+// UPLOAD
+// ------------------------------
+
+uploadBtn.addEventListener("click", () => {
+  photoInput.click();
+});
+
+uploadBox.addEventListener("click", (event) => {
+  if (
+    event.target !== uploadBtn &&
+    !event.target.closest(".primary-btn")
+  ) {
+    photoInput.click();
+  }
+});
+
+photoInput.addEventListener("change", (event) => {
+  const file = event.target.files[0];
+
+  if (file) {
+    handlePhoto(file);
+  }
+});
+
+
+// ------------------------------
+// DRAG & DROP
+// ------------------------------
+
+["dragenter", "dragover"].forEach(eventName => {
+  uploadBox.addEventListener(eventName, (event) => {
+    event.preventDefault();
+    uploadBox.classList.add("dragover");
+  });
+});
+
+["dragleave", "drop"].forEach(eventName => {
+  uploadBox.addEventListener(eventName, (event) => {
+    event.preventDefault();
+    uploadBox.classList.remove("dragover");
+  });
+});
+
+uploadBox.addEventListener("drop", (event) => {
+  const file = event.dataTransfer.files[0];
+
+  if (file && file.type.startsWith("image/")) {
+    handlePhoto(file);
+  }
+});
+
+
+// ------------------------------
+// HANDLE PHOTO
+// ------------------------------
+
+function handlePhoto(file) {
+
+  if (!file.type.startsWith("image/")) {
+    fileName.textContent = "Please select an image file.";
+    return;
+  }
+
+  selectedFile = file;
+  processed = false;
+
+  if (imageURL) {
+    URL.revokeObjectURL(imageURL);
+  }
+
+  imageURL = URL.createObjectURL(file);
+
+  fileName.textContent = `${file.name} • Ready`;
+
+  showSheetPreview();
+
+  previewStatus.textContent = "Photo uploaded";
+  previewStatus.style.background = "#ecfdf3";
+  previewStatus.style.color = "#027a48";
+
+  downloadBtn.disabled = true;
+}
+
+
+// ------------------------------
+// SHOW SHEET
+// ------------------------------
+
+function showSheetPreview() {
+
+  emptyPreview.classList.add("hidden");
+  sheetPreview.classList.remove("hidden");
+
+  renderSheet();
+}
+
+
+// ------------------------------
+// BACKGROUND
+// ------------------------------
+
+document.querySelectorAll("[data-background]").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    document.querySelectorAll("[data-background]").forEach(item => {
+      item.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    selectedBackground = button.dataset.background;
+
+    renderSheet();
+  });
+
+});
+
+
+// ------------------------------
+// LAYOUT
+// ------------------------------
+
+document.querySelectorAll("[data-layout]").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    document.querySelectorAll("[data-layout]").forEach(item => {
+      item.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    selectedLayout = Number(button.dataset.layout);
+
+    renderSheet();
+  });
+
+});
+
+
+// ------------------------------
+// RENDER SHEET
+// ------------------------------
+
+function renderSheet() {
+
+  if (!selectedFile) {
+    return;
+  }
+
+  sheet.innerHTML = "";
+
+  const columns = selectedLayout === 3 ? 1 : 3;
+
+  sheet.style.gridTemplateColumns = `repeat(${columns}, 1fr)`;
+
+  const rows = selectedLayout / columns;
+
+  sheet.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+
+  for (let i = 0; i < selectedLayout; i++) {
+
+    const photo = document.createElement("div");
+
+    photo.className = "sheet-photo";
+
+    const image = document.createElement("img");
+
+    image.src = imageURL;
+    image.alt = "Passport photo preview";
+
+    image.style.width = "100%";
+    image.style.height = "100%";
+    image.style.objectFit = "cover";
+    image.style.objectPosition = "center";
+
+    if (selectedBackground === "blue") {
+      image.style.background = "#1677ff";
+    } else {
+      image.style.background = "#ffffff";
+    }
+
+    photo.appendChild(image);
+
+    sheet.appendChild(photo);
+  }
+}
+
+
+// ------------------------------
+// PROCESS
+// ------------------------------
+
+processBtn.addEventListener("click", async () => {
+
+  if (!selectedFile) {
+
+    previewStatus.textContent = "Upload a photo first";
+    previewStatus.style.background = "#fef3f2";
+    previewStatus.style.color = "#b42318";
+
+    return;
+  }
+
+  const originalText = processBtn.innerHTML;
+
+  processBtn.disabled = true;
+  processBtn.innerHTML = "✦ Processing Photo...";
+
+  previewStatus.textContent = "AI processing";
+  previewStatus.style.background = "#eef4ff";
+  previewStatus.style.color = "#155eef";
+
+  await wait(1800);
+
+  processed = true;
+
+  processBtn.innerHTML = "✓ Photo Ready";
+  processBtn.style.background = "#027a48";
+
+  previewStatus.textContent = "Professional photo ready";
+  previewStatus.style.background = "#ecfdf3";
+  previewStatus.style.color = "#027a48";
+
+  downloadBtn.disabled = false;
+
+  setTimeout(() => {
+    processBtn.disabled = false;
+    processBtn.innerHTML = originalText;
+    processBtn.style.background = "";
+  }, 1800);
+});
+
+
+// ------------------------------
+// DOWNLOAD
+// ------------------------------
+
+downloadBtn.addEventListener("click", () => {
+
+  if (!processed || !selectedFile) {
+    return;
+  }
+
+  alert(
+    "Download system will be connected to the FastAPI image-processing backend in the next step."
+  );
+});
+
+
+// ------------------------------
+// UTILITY
+// ------------------------------
+
+function wait(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+
+// ------------------------------
+// INITIAL STATE
+// ------------------------------
+
+previewStatus.textContent = "Waiting for photo";
+downloadBtn.disabled = true;
+
+console.log("AKSH Passport Photo Maker UI initialized.");

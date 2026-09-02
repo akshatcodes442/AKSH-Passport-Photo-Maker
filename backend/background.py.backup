@@ -1,0 +1,33 @@
+from PIL import Image, ImageFilter
+
+
+WHITE = (255, 255, 255)
+BLUE = (30, 110, 220)
+
+
+def get_background_color(background: str):
+    if background.lower() == "blue":
+        return BLUE
+    return WHITE
+
+
+def replace_background(
+    image: Image.Image,
+    background: str = "white"
+) -> Image.Image:
+    image = image.convert("RGB")
+
+    bg = Image.new(
+        "RGB",
+        image.size,
+        get_background_color(background)
+    )
+
+    return bg
+
+
+def clean_background(
+    image: Image.Image,
+    background: str = "white"
+) -> Image.Image:
+    return replace_background(image, background)

@@ -1,0 +1,207 @@
+const API_URL = "http://127.0.0.1:8000";
+
+let selectedFile = null;
+let selectedBackground = "white";
+let selectedCount = 3;
+let resultData = null;
+
+const uploadArea = document.getElementById("uploadBox");
+const fileInput = document.getElementById("photoInput");
+const fileName = document.getElementById("fileName");
+const previewImage = document.getElementById("previewImage");
+const previewPlaceholder = document.getElementById("previewPlaceholder");
+const createBtn = document.getElementById("createBtn");
+const downloadBtn = document.getElementById("downloadBtn");
+const processingStatus = document.getElementById("processingStatus");
+
+function getElement(...ids) {
+    for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el) return el;
+    }
+    return null;
+}
+
+function setStatus(message, type = "") {
+    if (!processingStatus) return;
+
+    processingStatus.textContent = message;
+    processingStatus.className = `processing-status ${type}`;
+}
+
+function setCreateButton(enabled) {
+    if (!createBtn) return;
+
+    createBtn.disabled = !enabled;
+    createBtn.style.opacity = enabled ? "1" : "0.55";
+}
+
+function showPreview(src) {
+    if (previewImage) {
+        previewImage.src = src;
+        previewImage.style.display = "block";
+    }
+
+    if (previewPlaceholder) {
+        previewPlaceholder.style.display = "none";
+    }
+}
+
+function handleFile(file) {
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        setStatus("Please select a valid image.", "error");
+        return;
+    }
+
+    selectedFile = file;
+
+    if (fileName) {
+        fileName.textContent = file.name;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function (event) {
+        showPreview(event.target.result);
+    };
+
+    reader.readAsDataURL(file);
+
+    setCreateButton(true);
+    setStatus("Photo ready for processing.", "success");
+}
+
+if (uploadArea && fileInput) {
+    uploadArea.addEventListener("click", () => {
+        fileInput.click();
+    });
+
+    fileInput.addEventListener("change", (event) => {
+        handleFile(event.target.files[0]);
+    });
+
+    uploadArea.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        uploadArea.classList.add("dragover");
+    });
+
+    uploadArea.addEventListener("dragleave", () => {
+        uploadArea.classList.remove("dragover");
+    });
+
+    uploadArea.addEventListener("drop", (event) => {
+        event.preventDefault();
+        uploadArea.classList.remove("dragover");
+
+        const file = event.dataTransfer.files[0];
+        handleFile(file);
+    });
+}
+
+document.querySelectorAll("[data-background]").forEach((button) => {
+    button.addEventListener("click", () => {
+        document
+            .querySelectorAll("[data-background]")
+            .forEach((btn) => btn.classList.remove("active"));
+
+        button.classList.add("active");
+
+        selectedBackground = button.dataset.background;
+    });
+});
+
+document.querySelectorAll("[data-count]").forEach((button) => {
+    button.addEventListener("click", () => {
+        document
+            .querySelectorAll("[data-count]")
+            .forEach((btn) => btn.classList.remove("active"));
+
+        button.classList.add("active");
+
+        selectedCount = Number(button.dataset.count);
+    });
+});
+
+async function createProfessionalPhoto() {
+    if (!selectedFile) {
+        setStatus("Please upload a photo first.", "error");
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("file", selectedFile);
+    formData.append("background", selectedBackground);
+    formData.append("photo_count", selectedCount);
+
+    setCreateButton(false);
+    setStatus("Processing your photo...", "processing");
+
+    try {
+        const response = await fetch(`${API_URL}/create-photo`, {
+            method: "POST",
+            body: formData,
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Photo processing failed.");
+        }
+
+        resultData = data;
+
+        const passportURL = `${API_URL}${data.passport_url}`;
+        const sheetURL = `${API_URL}${data.sheet_url}`;
+
+        showPreview(passportURL);
+
+        if (downloadBtn) {
+            downloadBtn.disabled = false;
+            downloadBtn.style.opacity = "1";
+            downloadBtn.dataset.url = sheetURL;
+        }
+
+        setStatus(
+            `Done! ${selectedCount} photos created on a 4×6 sheet.`,
+            "success"
+        );
+
+        console.log("Processing result:", data);
+
+    } catch (error) {
+        console.error(error);
+
+        setStatus(
+            error.message || "Unable to process photo.",
+            "error"
+        );
+    } finally {
+        setCreateButton(true);
+    }
+}
+
+if (createBtn) {
+    createBtn.addEventListener("click", createProfessionalPhoto);
+}
+
+if (downloadBtn) {
+    downloadBtn.addEventListener("click", () => {
+        const url = downloadBtn.dataset.url;
+
+        if (!url) {
+            setStatus("Create the photo first.", "error");
+            return;
+        }
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.click();
+    });
+}
+
+setCreateButton(false);
