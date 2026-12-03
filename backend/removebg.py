@@ -1,3 +1,4 @@
+
 import os
 from io import BytesIO
 
@@ -7,26 +8,31 @@ from PIL import Image
 
 load_dotenv()
 
-REMOVE_BG_API_URL = "https://api.remove.bg/v1.0/removebg"
+POOF_API_URL = "https://api.poof.bg/v1/remove"
 
 
 def remove_background(
     image: Image.Image,
     background: str = "white"
 ) -> Image.Image:
-    api_key = os.getenv("REMOVE_BG_API_KEY")
+
+    # Read API key from Render Environment Variables
+    api_key = (
+        os.getenv("PROOF_API_KEY")
+        or os.getenv("REMOVE_BG_API_KEY")
+    )
 
     if not api_key:
         raise RuntimeError(
-            "REMOVE_BG_API_KEY is not configured in .env"
+            "PROOF_API_KEY is not configured in Render Environment Variables."
         )
 
     background = background.lower().strip()
 
     if background == "blue":
-        background_color = "1e6edc"
+        background_color = "#1e6edc"
     else:
-        background_color = "ffffff"
+        background_color = "#ffffff"
 
     image_buffer = BytesIO()
 
@@ -38,32 +44,43 @@ def remove_background(
 
     image_buffer.seek(0)
 
-    response = requests.post(
-        REMOVE_BG_API_URL,
-        headers={
-            "X-Api-Key": api_key
-        },
-        files={
-            "image_file": (
-                "input.jpg",
-                image_buffer,
-                "image/jpeg"
-            )
-        },
-        data={
-            "size": "auto",
-            "format": "jpg",
-            "bg_color": background_color
-        },
-        timeout=60
-    )
-
-    if not response.ok:
-        raise RuntimeError(
-            f"remove.bg API error {response.status_code}: "
-            f"{response.text}"
+    try:
+        response = requests.post(
+            POOF_API_URL,
+            headers={
+                "x-api-key": api_key
+            },
+            files={
+                "file": (
+                    "input.jpg",
+                    image_buffer,
+                    "image/jpeg"
+                )
+            },
+            data={
+                "format": "png",
+                "channels": "rgb",
+                "bg_color": background_color,
+                "size": "full"
+            },
+            timeout=90
         )
 
-    return Image.open(
-        BytesIO(response.content)
-    ).convert("RGB")
+        if not response.ok:
+            raise RuntimeError(
+                f"Poof API error {response.status_code}: "
+                f"{response.text[:1000]}"
+            )
+
+        result = Image.open(
+            BytesIO(response.content)
+        )
+
+        result.load()
+
+        return result.convert("RGB")
+
+    except requests.RequestException as exc:
+        raise RuntimeError(
+            f"Poof API connection failed: {exc}"
+        ) from exc
